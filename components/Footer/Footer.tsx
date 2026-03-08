@@ -11,8 +11,8 @@ export default function Footer() {
           <p>Developer: Yaremkevych</p>
           <p>
             Contact us:
-            <Link href="MyEmail" target="_blank">
-              Linkedin
+            <Link href="email" target="_blank">
+              Email
             </Link>
           </p>
         </div>

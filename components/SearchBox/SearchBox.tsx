@@ -1,39 +1,29 @@
-'use client';
-
-import { useState, useEffect } from "react";
 import css from "./SearchBox.module.css";
-import { useDebouncedCallback } from "use-debounce";
+
+import { useEffect, useState } from "react";
 
 interface SearchBoxProps {
-    onSearch: (value: string) => void;
-    initialValue?: string; // Додаємо пропс для скидання
+  changeWord: (word: string) => void;
 }
 
-export default function SearchBox({ onSearch, initialValue = "" }: SearchBoxProps) {
-    const [value, setValue] = useState(initialValue);
+export default function SearchBox({ changeWord }: SearchBoxProps) {
+  const [text, setText] = useState("");
 
-    // Синхронізуємо локальний стейт, якщо initialValue змінився (наприклад, став "")
-    useEffect(() => {
-        setValue(initialValue);
-    }, [initialValue]);
+  function handleChange(ev: React.ChangeEvent<HTMLInputElement>) {
+    setText(ev.target.value);
+  }
 
-    const debouncedSearch = useDebouncedCallback((val: string) => {
-        onSearch(val);
-    }, 500);
+  useEffect(() => {
+    changeWord(text);
+  }, [text, changeWord]);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newValue = e.target.value;
-        setValue(newValue); // Миттєво оновлюємо інпут (користувач бачить текст)
-        debouncedSearch(newValue); // Дебаунсимо відправку значення "наверх"
-    };
-
-    return (
-        <input
-            className={css.input}
-            type="text"
-            value={value} // Тепер інпут контрольований
-            onChange={handleChange}
-            placeholder="Search notes..."
-        />
-    );
+  return (
+    <input
+      onChange={handleChange}
+      value={text}
+      className={css.input}
+      type="text"
+      placeholder="Search notes"
+    />
+  );
 }

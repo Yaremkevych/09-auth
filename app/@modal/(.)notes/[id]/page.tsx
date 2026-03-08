@@ -1,25 +1,53 @@
-import { QueryClient, dehydrate, HydrationBoundary } from '@tanstack/react-query';
-import { fetchNoteById } from '@/lib/api';
-import NotePreviewClient from "./NotePreview.client";
+import {
+  QueryClient,
+  HydrationBoundary,
+  dehydrate,
+} from '@tanstack/react-query';
+import { Metadata } from 'next';
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  // 1. Очікуємо id (Next.js 15 Server Component)
-  const { id } = await params; 
+import { fetchNoteById } from '@/lib/api/serverApi';
+import NotePreviewClient from './NotePreview.client';
 
+interface NotePreviewProps {
+  params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: NotePreviewProps): Promise<Metadata> {
+  const { id } = await params;
+  const note = await fetchNoteById(id);
+
+  return {
+    title: `${note.title}`,
+    description: `${note.content.slice(0, 10)}`,
+    openGraph: {
+      title: `${note.title}`,
+      description: `${note.content.slice(0, 10)}`,
+      url: 'https://08-zustand-steel-nine.vercel.app/',
+      images: [
+        {
+          url: 'https://ac.goit.global/fullstack/react/notehub-og-meta.jpg',
+          width: 1200,
+          height: 630,
+          alt: 'logo',
+        },
+      ],
+    },
+  };
+}
+
+export default async function NotePreview({ params }: NotePreviewProps) {
   const queryClient = new QueryClient();
+  const { id } = await params;
 
-  // 2. Префетчимо дані нотатки на сервері
   await queryClient.prefetchQuery({
     queryKey: ['note', id],
     queryFn: () => fetchNoteById(id),
   });
 
-  // 3. Дегідруємо стан
-  const dehydratedState = dehydrate(queryClient);
-
   return (
-    // 4. Обгортаємо в HydrationBoundary для миттєвого відображення на клієнті
-    <HydrationBoundary state={dehydratedState}>
+    <HydrationBoundary state={dehydrate(queryClient)}>
       <NotePreviewClient id={id} />
     </HydrationBoundary>
   );

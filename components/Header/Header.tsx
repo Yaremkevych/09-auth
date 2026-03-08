@@ -1,33 +1,30 @@
 import Link from 'next/link';
-import css from '@/components/Header/Header.module.css';
 
-interface HeaderProps {
-    menuItems?: { title: string; href: string }[];
-}
+import css from './Header.module.css';
 
-const Header = ({
-    menuItems = [
-        { title: 'Home', href: '/' },
-        { title: 'Notes', href: '/notes/filter/all' }, 
-    ],
-}: HeaderProps) => {
-    return (
-        <header className={css.header}>
-            <Link href="/" aria-label="Home" className={css.logo}>
-                NoteHub
+import AuthNavigation from '../AuthNavigation/AuthNavigation';
+
+export default function Header() {
+  return (
+    <header className={css.header}>
+      <Link href="/" aria-label="Home">
+        NoteHub
+      </Link>
+      <nav aria-label="Main Navigation">
+        <ul className={css.navigation}>
+          <li className={css.navigationItem}>
+            <Link href="/" aria-label="Home">
+              Home
             </Link>
-
-            <nav>
-                <ul className={css.navigation}>
-                    {menuItems.map((item) => (
-                        <li key={item.href}>
-                            <Link href={item.href}>{item.title}</Link>
-                        </li>
-                    ))}
-                </ul>
-            </nav>
-        </header>
-    );
-};
-
-export default Header;
+          </li>
+          <li className={css.navigationItem}>
+            <Link href="/notes/filter/all" aria-label="Filter">
+              Notes
+            </Link>
+          </li>
+          <AuthNavigation />
+        </ul>
+      </nav>
+    </header>
+  );
+}
